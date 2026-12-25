@@ -66,7 +66,7 @@ function update(code = prefs.get("code"), onProgress = () => {}) {
     if (result.status === "ok") prefs.set("lastSync", JSON.stringify({ ...result, at: Date.now() }));
     else prefs.set("lastSync", JSON.stringify({ ...last, status: result.status }));
     return result;
-  })().finally(() => { syncing = null; if (route()[0] === "songs") showSongs(); });
+  })().finally(() => { syncing = null; if (prefs.get("code") && route()[0] === "songs") showSongs(); });
   return syncing;
 }
 
@@ -130,6 +130,7 @@ async function showSongs() {
   on("newcode", "click", () => { localStorage.removeItem("code"); showSetup(); });
   on("signout", "click", async () => {
     if (!confirm("Sign out? Songs are removed from this phone. Your notes are kept.")) return;
+    await syncing; // an update still running would put songs back
     await (await dbReady).clear();
     localStorage.removeItem("code");
     localStorage.removeItem("lastSync");
@@ -137,15 +138,36 @@ async function showSongs() {
   });
 }
 
+// A long chord may hang over the words that follow it; it only pushes them apart if it would hit the next chord or the edge.
+function fitChords(body) {
+  const chords = [...body.querySelectorAll(".seg .ch:not(:empty)")];
+  for (const c of chords) c.classList.remove("free");
+  chords.forEach((c, i) => {
+    c.classList.add("free");
+    const text = document.createRange();
+    text.selectNodeContents(c);
+    const mine = text.getBoundingClientRect();
+    const next = chords[i + 1];
+    let limit = c.closest(".row").getBoundingClientRect().right;
+    if (next && next.closest(".row") === c.closest(".row")) {
+      const box = next.getBoundingClientRect();
+      if (Math.abs(box.top - mine.top) < mine.height / 2) limit = Math.min(limit, box.left - 6);
+    }
+    if (mine.right > limit) c.classList.remove("free");
+  });
+}
+
 function fitColumns() {
   const body = document.getElementById("song");
   if (!body) return;
   body.classList.remove("two");
+  fitChords(body);
   if (innerWidth < 900) return;
   const room = innerHeight - body.getBoundingClientRect().top - scrollY - 72;
   if (body.scrollHeight <= room) return;
   body.classList.add("two");
-  if (body.scrollHeight > room) body.classList.remove("two");
+  fitChords(body);
+  if (body.scrollHeight > room) { body.classList.remove("two"); fitChords(body); }
 }
 addEventListener("resize", fitColumns);
 
