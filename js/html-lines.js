@@ -1,5 +1,5 @@
 // shortcut: not a general HTML parser, only for Google's machine-made export; use DOMParser if the source changes.
-const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”", ndash: "–", mdash: "—", hellip: "…" };
+const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", shy: "", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”", ndash: "–", mdash: "—", hellip: "…" };
 const ACCENTS = { acute: "\u0301", grave: "\u0300", circ: "\u0302", uml: "\u0308", tilde: "\u0303", cedil: "\u0327", ring: "\u030A" };
 
 function decode(s) {
@@ -11,7 +11,7 @@ function decode(s) {
     const accent = /^([a-z])(acute|grave|circ|uml|tilde|cedil|ring)$/i.exec(e);
     if (accent) return (accent[1] + ACCENTS[accent[2].toLowerCase()]).normalize("NFC");
     return NAMED[e] ?? all;
-  }).replace(/\u00a0/g, " ");
+  }).replace(/\u00ad/g, "").replace(/\u00a0/g, " ");
 }
 
 function declarations(css) {

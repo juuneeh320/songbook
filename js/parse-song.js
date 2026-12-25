@@ -2,9 +2,11 @@ import { htmlToLines, lineText } from "./html-lines.js";
 import { WIDTHS } from "./widths.js";
 
 const NUMERAL = "(?:VII|VI|V|IV|III|II|I|vii|vi|v|iv|iii|ii|i)";
-const QUALITY = "(?:maj|min|sus|add|dim|aug|m|M|°|ø|\\+|[b#♭♯]?\\d{1,2})*";
-const CHORD = new RegExp(`^[b#♭♯]?${NUMERAL}${QUALITY}(?:/[b#♭♯]?${NUMERAL}${QUALITY})?$`);
+const QUALITY = "(?:ma(?:j)?|min|sus|add|dim|aug|m|M|°|ø|\\+|[b#♭♯]?\\d{1,2}|[b#♭♯])*";
+const CHORD = new RegExp(`^(?:N\\.?C\\.?|[b#♭♯]?${NUMERAL}${QUALITY}(?:/[b#♭♯]?${NUMERAL}${QUALITY})?)$`);
 const MARK = /^(?:-|–|—|\||,|x\d+|\d+x|\(x\d+\)|\(\d+x\))$/i;
+// Short remarks written on a chord line; they stay with the chords.
+const NOTE = /\([^()]*\s[^()]*\)|\bmodulate\b|\*/gi;
 const HEADING = /^(intro|verse|pre-?chorus|chorus|bridge|tag|refrain|interlude|instrumental|turnaround|vamp|hook|coda|ending|outro)((?:\s*\d+)?(?:\s*\(?(?:x\s*\d+|\d+\s*x)\)?)?)\s*(:?)\s*(.*)$/i;
 
 export function isChord(token) {
@@ -44,7 +46,7 @@ function classify(line) {
     if (!rest) return { kind: "heading", name: name + extra };
     if (colon && isChordText(rest)) return { kind: "heading", name: name + extra, chords: groups(rest).map((g) => g.text) };
   }
-  if (isChordText(text)) {
+  if (isChordText(text.replace(NOTE, " "))) {
     // A lone "I" is a word unless it is styled like a chord.
     const onlyI = tokens(text).every((t) => t.text === "I");
     return { kind: onlyI && !bold(line) && !coloured(line) ? "lyric" : "chords", line };
