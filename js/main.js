@@ -7,7 +7,7 @@ import { syncSongs, postToScript } from "./sync.js";
 import { createWakeLock } from "./wake-lock.js";
 import { KEYS, toLetters } from "./letters.js";
 
-const REFUSED = "This code no longer works. Ask the song owner. Your saved songs still work.";
+const REFUSED = "The password has changed. Ask the song owner for the new one. Your saved songs still work.";
 const SIZES = [16, 20, 24, 28, 34, 40];
 const main = document.getElementById("main");
 const prefs = {
@@ -93,8 +93,8 @@ function showSetup() {
     return on("continue", "click", () => { sessionStorage.setItem("continued", "1"); showSetup(); });
   }
   screen(`<header><div class="bar"><h1>Songbook</h1>${themeButton}</div></header>
-    <form id="form" class="stack"><label for="code">Enter your access code</label>
-    <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+    <form id="form" class="stack"><label for="code">Enter the team password</label>
+    <input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" required>
     <button id="go">Get songs</button></form><p id="status" role="status"></p>`);
   on("form", "submit", async (e) => {
     e.preventDefault();
@@ -110,7 +110,7 @@ function showSetup() {
       navigator.storage?.persist?.();
       return showSongs();
     }
-    status.textContent = result?.status === "bad-code" ? "That code did not work. Check it and try again."
+    status.textContent = result?.status === "bad-code" ? "That password did not work. Check it and try again."
       : result?.status === "offline" ? "No connection. Try again." : "The songs are not ready. Try again shortly.";
   });
 }
@@ -121,7 +121,7 @@ async function showSongs() {
   if (route()[0] !== "songs") return;
   const last = state();
   const problems = [
-    last.status === "bad-code" ? `${REFUSED} <button type="button" id="newcode">Enter a new code</button>` : "",
+    last.status === "bad-code" ? `${REFUSED} <button type="button" id="newcode">Enter new password</button>` : "",
     last.status === "offline" ? "No connection. Your saved songs still work." : "",
     last.status === "error" ? "Could not update. Your saved songs still work." : "",
     last.stale ? "The song folder has not been checked for over an hour." : "",
