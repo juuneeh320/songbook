@@ -6,7 +6,7 @@ const QUALITY = "(?:ma(?:j)?|min|sus|add|dim|aug|m|M|°|ø|\\+|[b#♭♯]?\\d{1,
 const CHORD = new RegExp(`^(?:N\\.?C\\.?|[b#♭♯]?${NUMERAL}${QUALITY}(?:/[b#♭♯]?${NUMERAL}${QUALITY})?)$`);
 const MARK = /^(?:-|–|—|\||,|x\d+|\d+x|\(x\d+\)|\(\d+x\))$/i;
 // Short remarks written on a chord line; they stay with the chords.
-const NOTE = /\(drone\)|\([^()]*\s[^()]*\)|\bmodulate\b|\*/gi;
+const NOTE = /\((?:drone|repeat)\)|\([^()]*\s[^()]*\)|\bmodulate\b|\*/gi;
 const HEADING = /^(intro|verse|pre-?chorus|chorus|bridge|tag|refrain|interlude|instrumental|turnaround|vamp|hook|coda|ending|outro)((?:\s*\d+)?(?:\s*\(?(?:x\s*\d+|\d+\s*x)\)?)?)\s*(:?)\s*(.*)$/i;
 
 export function isChord(token) {

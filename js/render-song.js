@@ -30,21 +30,26 @@ const chordsHtml = (list, chordText) =>
   `<div class="row group">${list.map((c) => `<span class="ch">${escapeHtml(chordText(c))}</span>`).join(" ")}</div>`;
 const lyricHtml = (lyric) => `<div class="row">${escapeHtml(lyric.replace(/\s+/g, " "))}</div>`;
 const note = (text) => `<p class="note">${text}</p>`;
+// "*" and "N.C." are cues for the combined view only.
+const bare = (text) => text.replace(/\*|(?<![A-Za-z])N\.?C\.?(?![A-Za-z])/g, "").trim();
 
 export function renderSong(song, view, chordText = (s) => s) {
   return song.sections.map((section, i) => {
     let body = "", has = false;
     for (const row of section.rows) {
-      if (row.type === "original") {
+      if (row.type === "original" && (view === "both" || bare(row.lines.join("\n")))) {
         has = true;
-        body += `<div class="original"><pre>${escapeHtml(row.lines.join("\n"))}</pre>${note("Shown as in the original")}</div>`;
+        body += `<div class="original"><pre>${escapeHtml(view === "both" ? row.lines.join("\n") : bare(row.lines.join("\n")))}</pre>${note("Shown as in the original")}</div>`;
+      } else if (row.type === "original") {
+        continue;
       } else if (row.type === "gap") {
         body += '<div class="gap"></div>';
       } else if (view === "chords") {
-        const list = row.type === "pair" ? row.chords.map((c) => c.text) : row.chords;
+        const list = (row.type === "pair" ? row.chords.map((c) => c.text) : row.chords)?.map(bare).filter(Boolean);
         if (list?.length) { has = true; body += chordsHtml(list, chordText); }
       } else if (view === "lyrics") {
-        if (row.lyric) { has = true; body += lyricHtml(row.lyric); }
+        const words = row.lyric && bare(row.lyric);
+        if (words) { has = true; body += lyricHtml(words); }
       } else {
         has = true;
         body += row.type === "pair" ? pairHtml(row, chordText) : row.type === "chords" ? chordsHtml(row.chords, chordText) : lyricHtml(row.lyric);
