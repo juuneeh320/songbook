@@ -1,5 +1,5 @@
 // Change the version number whenever any app file changes.
-const CACHE = "songbook-v7";
+const CACHE = "songbook-v8";
 const FILES = [
   "./",
   "index.html",
@@ -23,7 +23,8 @@ const FILES = [
   "js/widths.js"
 ];
 
-// No skipWaiting: a new version waits until the app is fully closed, so it cannot change mid-service.
+// A new version waits until the app is closed or Update is tapped, so it cannot change by itself mid-service.
+self.addEventListener("message", (e) => e.data === "skip" && self.skipWaiting());
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))));
 self.addEventListener("fetch", (e) => {

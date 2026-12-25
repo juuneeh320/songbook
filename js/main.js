@@ -70,6 +70,23 @@ function update(code = prefs.get("code"), onProgress = () => {}) {
   return syncing;
 }
 
+// Only a tap on Update swaps in a new app version, so it never changes by itself mid-service.
+async function newVersion() {
+  const reg = await navigator.serviceWorker?.getRegistration();
+  if (!reg) return;
+  await reg.update().catch(() => {});
+  const worker = reg.installing ?? reg.waiting;
+  if (!worker) return;
+  const step = async () => {
+    if (worker.state === "installed") worker.postMessage("skip");
+    if (worker.state !== "activated") return;
+    await syncing;
+    if (!unsaved.size) location.reload(); // never drop a note that could not be saved
+  };
+  worker.addEventListener("statechange", step);
+  step();
+}
+
 function showSetup() {
   if (!installed() && !sessionStorage.getItem("continued")) {
     screen(`<header><div class="bar"><h1>Add Songbook to your home screen</h1>${themeButton}</div></header>${installHelp}<button type="button" id="continue">Continue in browser</button>`);
@@ -126,7 +143,7 @@ async function showSongs() {
   const search = document.getElementById("search");
   if (typing) { search.focus(); search.setSelectionRange(query.length, query.length); }
   search.addEventListener("input", () => { query = search.value; list(); });
-  on("update", "click", (e) => { e.target.textContent = "Updating…"; update(); });
+  on("update", "click", (e) => { e.target.textContent = "Updating…"; update(); newVersion(); });
   on("newcode", "click", () => { localStorage.removeItem("code"); showSetup(); });
   on("signout", "click", async () => {
     if (!confirm("Sign out? Songs are removed from this phone. Your notes are kept.")) return;
