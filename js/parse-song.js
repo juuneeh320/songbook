@@ -1,7 +1,7 @@
 import { htmlToLines, lineText } from "./html-lines.js";
 import { WIDTHS } from "./widths.js";
 
-const NUMERAL = "(?:VII|VI|V|IV|III|II|I|vii|vi|v|iv|iii|ii|i)";
+const NUMERAL = "(?:[1-7](?![0-8]|\\d\\d)|VII|VI|V|IV|III|II|I|vii|vi|v|iv|iii|ii|i)";
 const QUALITY = "(?:ma(?:j)?|min|sus|add|dim|aug|m|M|°|ø|\\+|[b#♭♯]?\\d{1,2}|[b#♭♯])*";
 const CHORD = new RegExp(`^(?:N\\.?C\\.?|[b#♭♯]?${NUMERAL}${QUALITY}(?:/[b#♭♯]?${NUMERAL}${QUALITY})?)$`);
 const MARK = /^(?:-|–|—|\||,|x\d+|\d+x|\(x\d+\)|\(\d+x\))$/i;
@@ -47,8 +47,8 @@ function classify(line) {
     if ((colon || groups(rest).length > 1 || /[-–|]/.test(rest)) && isChordText(rest)) return { kind: "heading", name: name + extra, chords: groups(rest).map((g) => g.text) };
   }
   if (isChordText(text.replace(NOTE, " "))) {
-    // A lone "I" is a word unless it is styled like a chord.
-    const onlyI = tokens(text).every((t) => t.text === "I");
+    // A lone "I" or number is not a chord unless it is styled like a chord.
+    const onlyI = tokens(text).every((t) => t.text === "I" || /^[1-7]$/.test(t.text));
     return { kind: onlyI && !bold(line) && !coloured(line) ? "lyric" : "chords", line };
   }
   if (bold(line) && coloured(line) && tokens(text).some((t) => isChord(t.text))) return { kind: "original", line };
