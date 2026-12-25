@@ -1,0 +1,30 @@
+// Change the version number whenever any app file changes.
+const CACHE = "songbook-v1";
+const FILES = [
+  "./",
+  "index.html",
+  "style.css",
+  "config.js",
+  "manifest.webmanifest",
+  "icons/icon-180.png",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "js/html-lines.js",
+  "js/letters.js",
+  "js/main.js",
+  "js/notes.js",
+  "js/parse-song.js",
+  "js/render-song.js",
+  "js/songs-db.js",
+  "js/sync.js",
+  "js/wake-lock.js",
+  "js/widths.js"
+];
+
+// No skipWaiting: a new version waits until the app is fully closed, so it cannot change mid-service.
+self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))));
+self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))));
+self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((saved) => saved ?? fetch(e.request)));
+});
