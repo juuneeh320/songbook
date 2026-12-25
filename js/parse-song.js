@@ -44,7 +44,7 @@ function classify(line) {
   if (heading && bold(line)) {
     const [, name, extra, colon, rest] = heading;
     if (!rest) return { kind: "heading", name: name + extra };
-    if (colon && isChordText(rest)) return { kind: "heading", name: name + extra, chords: groups(rest).map((g) => g.text) };
+    if ((colon || groups(rest).length > 1 || /[-–|]/.test(rest)) && isChordText(rest)) return { kind: "heading", name: name + extra, chords: groups(rest).map((g) => g.text) };
   }
   if (isChordText(text.replace(NOTE, " "))) {
     // A lone "I" is a word unless it is styled like a chord.
